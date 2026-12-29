@@ -88,6 +88,7 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
         if (duel) label(canvas, "${game.wins[0]} : ${game.wins[1]}", WIDTH / 2, 130f, 80f)
         when (game.screen) {
             Screen.PAUSED -> overlay(canvas, "SZÜNET", "START: folytatás  •  B: menü")
+            Screen.COUNTDOWN -> drawCountdown(canvas)
             Screen.RESULT -> if (duel) {
                 if (game.canContinue) label(canvas, "A: tovább", WIDTH / 2, HEIGHT - 40, 44f, DIM)
             } else {
@@ -203,6 +204,13 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
             paint(Color.BLACK, alpha)
             canvas.drawCircle(cx + side * radius * 0.38f + look, cy - radius * 0.08f, radius * 0.14f, fill)
         }
+    }
+
+    private fun drawCountdown(canvas: Canvas) {
+        fill.color = Color.argb(120, 0, 0, 0)
+        canvas.drawRect(0f, 0f, WIDTH, HEIGHT, fill)
+        val withinSecond = (game.countdownMs % 1000) / 1000f
+        label(canvas, game.countdownNumber.toString(), WIDTH / 2, HEIGHT / 2 + 100, 320f * (1.3f - 0.3f * withinSecond), WINNER)
     }
 
     private fun overlay(canvas: Canvas, title: String, hint: String) {

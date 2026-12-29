@@ -6,7 +6,7 @@ class Slot(val deviceId: Int, var level: Int, var speed: Speed) {
     var ready = false
 }
 
-enum class Screen { LOBBY, PLAYING, PAUSED, RESULT }
+enum class Screen { LOBBY, COUNTDOWN, PLAYING, PAUSED, RESULT }
 
 class Game(private val random: Random = Random.Default) {
     val slots = arrayOfNulls<Slot>(2)
@@ -25,6 +25,11 @@ class Game(private val random: Random = Random.Default) {
 
     var resultMs = 0L
         private set
+
+    var countdownMs = 0L
+        private set
+
+    val countdownNumber get() = (COUNTDOWN_MS - countdownMs + 999) / 1000
 
     val isDuel get() = players.all { it != null }
 
@@ -47,6 +52,7 @@ class Game(private val random: Random = Random.Default) {
                 Button.B, Button.BACK -> toLobby()
                 else -> {}
             }
+            Screen.COUNTDOWN -> {}
             Screen.RESULT -> if (canContinue && button in setOf(Button.A, Button.START, Button.BACK)) toLobby()
         }
         return true
@@ -95,7 +101,9 @@ class Game(private val random: Random = Random.Default) {
         val seed = random.nextLong()
         players = Array(2) { i -> slots[i]?.let { Player(it.level, it.speed, seed, random) { sound -> onSound(sound) } } }
         winner = -1
-        screen = Screen.PLAYING
+        countdownMs = 0
+        screen = Screen.COUNTDOWN
+        onSound(Sound.COUNT)
     }
 
     private fun toLobby() {
@@ -105,6 +113,7 @@ class Game(private val random: Random = Random.Default) {
 
     fun update(dt: Long) {
         if (screen == Screen.RESULT) resultMs += dt
+        if (screen == Screen.COUNTDOWN) countDown(dt)
         if (screen != Screen.PLAYING) return
         players.forEach { it?.update(dt) }
         players.forEachIndexed { i, player ->
@@ -120,6 +129,17 @@ class Game(private val random: Random = Random.Default) {
         }
     }
 
+    private fun countDown(dt: Long) {
+        val before = countdownNumber
+        countdownMs += dt
+        if (countdownMs >= COUNTDOWN_MS) {
+            screen = Screen.PLAYING
+            onSound(Sound.GO)
+        } else if (countdownNumber != before) {
+            onSound(Sound.COUNT)
+        }
+    }
+
     private fun finish(winnerIndex: Int) {
         winner = winnerIndex
         if (isDuel) wins[winnerIndex]++
@@ -130,5 +150,6 @@ class Game(private val random: Random = Random.Default) {
 
     private companion object {
         const val RESULT_LOCK_MS = 2000L
+        const val COUNTDOWN_MS = 3000L
     }
 }

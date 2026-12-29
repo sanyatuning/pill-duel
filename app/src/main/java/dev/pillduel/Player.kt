@@ -10,7 +10,7 @@ enum class Speed(val dropMs: Long, val label: String) {
     HIGH(280, "Gyors"),
 }
 
-enum class Sound { MOVE, ROTATE, LAND, CLEAR, ATTACK, GARBAGE, WIN, LOSE }
+enum class Sound { MOVE, ROTATE, LAND, CLEAR, ATTACK, GARBAGE, WIN, LOSE, COUNT, GO }
 
 enum class Phase { FALLING, CLEARING, SETTLING, WAITING, LOST, WON }
 

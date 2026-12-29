@@ -38,6 +38,8 @@ class Sounds(context: Context) {
         Sound.GARBAGE -> listOf(Sweep(500.0, 140.0, 200))
         Sound.WIN -> listOf(523.0, 659.0, 784.0, 1047.0).map { Sweep(it, it, 130) }
         Sound.LOSE -> listOf(392.0, 311.0, 233.0).map { Sweep(it, it, 200) }
+        Sound.COUNT -> listOf(Sweep(660.0, 660.0, 120, 0.3))
+        Sound.GO -> listOf(Sweep(1320.0, 1320.0, 250, 0.3))
     }.flatMap(::render)
 
     private fun render(sweep: Sweep): List<Short> {
