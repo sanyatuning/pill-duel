@@ -41,6 +41,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
     private var repeatMs = 0L
     private var placedCount = 0
     private var chainGroups = 0
+    private var softDropArmed = false
     private val held = mutableSetOf<Button>()
 
     init {
@@ -59,6 +60,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
             }
             Button.A -> rotate(clockwise = true)
             Button.B -> rotate(clockwise = false)
+            Button.DOWN -> softDropArmed = true
             else -> {}
         }
     }
@@ -94,7 +96,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
             }
         }
         dropMs += dt
-        val interval = if (Button.DOWN in held) SOFT_DROP_MS else gravityMs()
+        val interval = if (softDropArmed && Button.DOWN in held) SOFT_DROP_MS else gravityMs()
         if (dropMs >= interval) {
             dropMs = 0
             if (!tryMove(0, 1)) lock()
@@ -167,6 +169,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
         }
         capsule = c
         dropMs = 0
+        softDropArmed = false
         enter(Phase.FALLING)
     }
 
