@@ -16,8 +16,24 @@ class MainActivity : Activity(), InputManager.InputDeviceListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        loadSettings()
+        game.onSettingsChanged = ::saveSettings
         setContentView(GameView(this, game))
         (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(this, null)
+    }
+
+    private fun loadSettings() {
+        val prefs = getPreferences(MODE_PRIVATE)
+        for (i in 0..1) {
+            game.levels[i] = prefs.getInt("level$i", game.levels[i])
+            game.speeds[i] = Speed.entries.getOrNull(prefs.getInt("speed$i", -1)) ?: game.speeds[i]
+        }
+    }
+
+    private fun saveSettings() {
+        val editor = getPreferences(MODE_PRIVATE).edit()
+        for (i in 0..1) editor.putInt("level$i", game.levels[i]).putInt("speed$i", game.speeds[i].ordinal)
+        editor.apply()
     }
 
     override fun onDestroy() {

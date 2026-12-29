@@ -2,9 +2,7 @@ package dev.pillduel
 
 import kotlin.random.Random
 
-class Slot(val deviceId: Int) {
-    var level = 5
-    var speed = Speed.MED
+class Slot(val deviceId: Int, var level: Int, var speed: Speed) {
     var ready = false
 }
 
@@ -19,6 +17,9 @@ class Game(private val random: Random = Random.Default) {
     var winner = -1
         private set
     val wins = IntArray(2)
+    val levels = intArrayOf(5, 5)
+    val speeds = arrayOf(Speed.MED, Speed.MED)
+    var onSettingsChanged: () -> Unit = {}
 
     val isDuel get() = players.all { it != null }
 
@@ -48,7 +49,7 @@ class Game(private val random: Random = Random.Default) {
         if (index < 0) {
             if (button == Button.BACK) return false
             val free = slots.indexOfFirst { it == null }
-            if (free >= 0 && (button == Button.A || button == Button.START)) slots[free] = Slot(deviceId)
+            if (free >= 0 && (button == Button.A || button == Button.START)) slots[free] = Slot(deviceId, levels[free], speeds[free])
             return true
         }
         val slot = slots[index]!!
@@ -77,6 +78,12 @@ class Game(private val random: Random = Random.Default) {
     }
 
     private fun start() {
+        slots.forEachIndexed { i, slot ->
+            if (slot == null) return@forEachIndexed
+            levels[i] = slot.level
+            speeds[i] = slot.speed
+        }
+        onSettingsChanged()
         players = Array(2) { i -> slots[i]?.let { Player(it.level, it.speed, random) } }
         winner = -1
         screen = Screen.PLAYING
