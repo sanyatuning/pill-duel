@@ -25,12 +25,12 @@ class Capsule(var x: Int, var y: Int, var horizontal: Boolean, var first: Int, v
 class Player(
     val level: Int,
     val speed: Speed,
-    capsuleSeed: Long,
+    seed: Long,
     private val random: Random = Random.Default,
     private val sound: (Sound) -> Unit = {},
 ) {
-    private val capsuleRandom = Random(capsuleSeed)
-    val board = Board().apply { addViruses(minOf(84, (level + 1) * 4), random) }
+    private val capsuleRandom = Random(seed + 1)
+    val board = Board().apply { addViruses(minOf(84, (level + 1) * 4), Random(seed)) }
     var capsule: Capsule? = null
         private set
     var next = randomPair()
