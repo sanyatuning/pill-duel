@@ -19,7 +19,7 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 6f
-        color = Color.argb(200, 200, 210, 255)
+        color = OUTLINE
     }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -88,13 +88,16 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
         if (duel) label(canvas, "${game.wins[0]} : ${game.wins[1]}", WIDTH / 2, 130f, 80f)
         when (game.screen) {
             Screen.PAUSED -> overlay(canvas, "SZÜNET", "START: folytatás  •  B: menü")
-            Screen.RESULT -> overlay(canvas, resultTitle(duel), "A: tovább")
+            Screen.RESULT -> if (duel) {
+                if (game.canContinue) label(canvas, "A: tovább", WIDTH / 2, HEIGHT - 40, 44f, DIM)
+            } else {
+                overlay(canvas, resultTitle(), if (game.canContinue) "A: tovább" else "")
+            }
             else -> {}
         }
     }
 
-    private fun resultTitle(duel: Boolean) = when {
-        duel -> "${game.winner + 1}. játékos nyert!"
+    private fun resultTitle() = when {
         game.winner >= 0 -> "Minden vírus eltűnt!"
         else -> "Vége a játéknak"
     }
@@ -139,6 +142,29 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
         if (player.incoming.isNotEmpty()) {
             text.color = PALETTE[0]
             canvas.drawText("+${player.incoming.size} érkezik!", infoX, top + 500, text)
+        }
+        if (duel && game.screen == Screen.RESULT) {
+            rect.set(left - 12, top - 12, right + 12, bottom + 12)
+            drawResult(canvas, game.winner == index)
+        }
+    }
+
+    private fun drawResult(canvas: Canvas, won: Boolean) {
+        val pulse = (sin(clockMs / 150f) + 1) / 2
+        if (won) {
+            fill.color = Color.argb((60 + 60 * pulse).toInt(), 255, 210, 63)
+            canvas.drawRoundRect(rect, 28f, 28f, fill)
+            val glowWidth = outline.strokeWidth
+            outline.strokeWidth = 14f + 8f * pulse
+            outline.color = WINNER
+            canvas.drawRoundRect(rect, 28f, 28f, outline)
+            outline.strokeWidth = glowWidth
+            outline.color = OUTLINE
+            label(canvas, "NYERT!", rect.centerX(), rect.centerY(), 120f + 12f * pulse, WINNER)
+        } else {
+            fill.color = Color.argb(170, 0, 0, 0)
+            canvas.drawRoundRect(rect, 28f, 28f, fill)
+            label(canvas, "VESZTETT", rect.centerX(), rect.centerY(), 80f, DIM)
         }
     }
 
@@ -205,6 +231,8 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
         val BACKGROUND = Color.rgb(27, 22, 64)
         val DIM = Color.rgb(170, 175, 210)
         val READY = Color.rgb(120, 230, 140)
+        val WINNER = Color.rgb(255, 210, 63)
+        val OUTLINE = Color.argb(200, 200, 210, 255)
         val PALETTE = intArrayOf(Color.rgb(255, 90, 122), Color.rgb(255, 210, 63), Color.rgb(62, 193, 243))
     }
 }

@@ -22,7 +22,12 @@ class Game(private val random: Random = Random.Default) {
     var onSettingsChanged: () -> Unit = {}
     var onSound: (Sound) -> Unit = {}
 
+    var resultMs = 0L
+        private set
+
     val isDuel get() = players.all { it != null }
+
+    val canContinue get() = resultMs >= RESULT_LOCK_MS
 
     fun input(deviceId: Int, button: Button, pressed: Boolean): Boolean {
         val index = slots.indexOfFirst { it?.deviceId == deviceId }
@@ -41,7 +46,7 @@ class Game(private val random: Random = Random.Default) {
                 Button.B, Button.BACK -> toLobby()
                 else -> {}
             }
-            Screen.RESULT -> if (button in setOf(Button.A, Button.START, Button.BACK)) toLobby()
+            Screen.RESULT -> if (canContinue && button in setOf(Button.A, Button.START, Button.BACK)) toLobby()
         }
         return true
     }
@@ -97,6 +102,7 @@ class Game(private val random: Random = Random.Default) {
     }
 
     fun update(dt: Long) {
+        if (screen == Screen.RESULT) resultMs += dt
         if (screen != Screen.PLAYING) return
         players.forEach { it?.update(dt) }
         players.forEachIndexed { i, player ->
@@ -116,6 +122,11 @@ class Game(private val random: Random = Random.Default) {
         winner = winnerIndex
         if (isDuel) wins[winnerIndex]++
         screen = Screen.RESULT
+        resultMs = 0
         onSound(if (winnerIndex >= 0) Sound.WIN else Sound.LOSE)
+    }
+
+    private companion object {
+        const val RESULT_LOCK_MS = 2000L
     }
 }
