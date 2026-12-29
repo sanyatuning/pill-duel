@@ -52,6 +52,7 @@ class Player(
     private var chainGroups = 0
     private var softDropArmed = false
     private var garbageFalling = false
+    private var lockMs = 0L
     private val held = mutableSetOf<Button>()
 
     init {
@@ -106,13 +107,21 @@ class Player(
                 shift(direction)
             }
         }
-        dropMs += dt
-        val interval = if (softDropArmed && Button.DOWN in held) SOFT_DROP_MS else gravityMs()
-        if (dropMs >= interval) {
-            dropMs = 0
-            if (!tryMove(0, 1)) lock()
+        val softDrop = softDropArmed && Button.DOWN in held
+        if (!canFall()) {
+            lockMs += dt
+            if (lockMs >= if (softDrop) LOCK_DELAY_MS else maxOf(LOCK_DELAY_MS, gravityMs())) lock()
+            return
         }
+        lockMs = 0
+        dropMs += dt
+        if (dropMs < if (softDrop) SOFT_DROP_MS else gravityMs()) return
+        dropMs = 0
+        tryMove(0, 1)
+        if (direction != 0 && repeatMs >= DAS_DELAY) shift(direction)
     }
+
+    private fun canFall() = capsule?.let { fits(it.parts(it.x, it.y + 1)) } ?: false
 
     private fun gravityMs() = maxOf(100L, speed.dropMs - placedCount / 10 * 20L)
 
@@ -193,6 +202,7 @@ class Player(
         }
         capsule = c
         dropMs = 0
+        lockMs = 0
         softDropArmed = false
         enter(Phase.FALLING)
     }
@@ -208,6 +218,7 @@ class Player(
         const val GARBAGE_FALL_MS = 150L
         const val SOFT_DROP_MS = 35L
         const val SPAWN_DELAY_MS = 250L
+        const val LOCK_DELAY_MS = 300L
         const val DAS_DELAY = 170L
         const val DAS_REPEAT = 60L
     }
