@@ -12,3 +12,7 @@ docker run --rm -u $(id -u):$(id -g) -v $PWD:/p -v ~/Android/Sdk:/sdk -v ~/.andr
   gradle:8.7-jdk17 ./gradlew --no-daemon testDebugUnitTest assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
