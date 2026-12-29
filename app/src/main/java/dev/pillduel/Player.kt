@@ -20,7 +20,8 @@ class Capsule(var x: Int, var y: Int, var horizontal: Boolean, var first: Int, v
         else listOf(Placed(x, y, Cell(first, Kind.BOTTOM)), Placed(x, y - 1, Cell(second, Kind.TOP)))
 }
 
-class Player(val level: Int, val speed: Speed, private val random: Random = Random.Default) {
+class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val random: Random = Random.Default) {
+    private val capsuleRandom = Random(capsuleSeed)
     val board = Board().apply { addViruses(minOf(84, (level + 1) * 4), random) }
     var capsule: Capsule? = null
         private set
@@ -48,7 +49,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
         spawn()
     }
 
-    private fun randomPair() = random.nextInt(COLORS) to random.nextInt(COLORS)
+    private fun randomPair() = capsuleRandom.nextInt(COLORS) to capsuleRandom.nextInt(COLORS)
 
     fun press(button: Button) {
         held += button

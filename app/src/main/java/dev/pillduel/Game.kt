@@ -84,7 +84,8 @@ class Game(private val random: Random = Random.Default) {
             speeds[i] = slot.speed
         }
         onSettingsChanged()
-        players = Array(2) { i -> slots[i]?.let { Player(it.level, it.speed, random) } }
+        val capsuleSeed = random.nextLong()
+        players = Array(2) { i -> slots[i]?.let { Player(it.level, it.speed, capsuleSeed, random) } }
         winner = -1
         screen = Screen.PLAYING
     }
