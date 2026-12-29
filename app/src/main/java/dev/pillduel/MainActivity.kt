@@ -12,12 +12,15 @@ import kotlin.math.abs
 class MainActivity : Activity(), InputManager.InputDeviceListener {
     private val game = Game()
     private val sticks = HashMap<Int, IntArray>()
+    private lateinit var sounds: Sounds
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         loadSettings()
         game.onSettingsChanged = ::saveSettings
+        sounds = Sounds(this)
+        game.onSound = sounds::play
         setContentView(GameView(this, game))
         (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(this, null)
     }
@@ -38,6 +41,7 @@ class MainActivity : Activity(), InputManager.InputDeviceListener {
 
     override fun onDestroy() {
         (getSystemService(INPUT_SERVICE) as InputManager).unregisterInputDeviceListener(this)
+        sounds.release()
         super.onDestroy()
     }
 

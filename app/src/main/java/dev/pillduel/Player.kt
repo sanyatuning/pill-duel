@@ -10,6 +10,8 @@ enum class Speed(val dropMs: Long, val label: String) {
     HIGH(280, "Gyors"),
 }
 
+enum class Sound { MOVE, ROTATE, LAND, CLEAR, ATTACK, GARBAGE, WIN, LOSE }
+
 enum class Phase { FALLING, CLEARING, SETTLING, WAITING, LOST, WON }
 
 data class Placed(val x: Int, val y: Int, val cell: Cell)
@@ -20,7 +22,13 @@ class Capsule(var x: Int, var y: Int, var horizontal: Boolean, var first: Int, v
         else listOf(Placed(x, y, Cell(first, Kind.BOTTOM)), Placed(x, y - 1, Cell(second, Kind.TOP)))
 }
 
-class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val random: Random = Random.Default) {
+class Player(
+    val level: Int,
+    val speed: Speed,
+    capsuleSeed: Long,
+    private val random: Random = Random.Default,
+    private val sound: (Sound) -> Unit = {},
+) {
     private val capsuleRandom = Random(capsuleSeed)
     val board = Board().apply { addViruses(minOf(84, (level + 1) * 4), random) }
     var capsule: Capsule? = null
@@ -43,6 +51,7 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
     private var placedCount = 0
     private var chainGroups = 0
     private var softDropArmed = false
+    private var garbageFalling = false
     private val held = mutableSetOf<Button>()
 
     init {
@@ -57,7 +66,7 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
         when (button) {
             Button.LEFT, Button.RIGHT -> {
                 repeatMs = 0
-                tryMove(if (button == Button.LEFT) -1 else 1, 0)
+                shift(if (button == Button.LEFT) -1 else 1)
             }
             Button.A -> rotate(clockwise = true)
             Button.B -> rotate(clockwise = false)
@@ -75,7 +84,7 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
         when (phase) {
             Phase.FALLING -> fall(dt)
             Phase.CLEARING -> if (phaseMs >= CLEAR_MS) finishClear()
-            Phase.SETTLING -> if (phaseMs >= SETTLE_MS) {
+            Phase.SETTLING -> if (phaseMs >= if (garbageFalling) GARBAGE_FALL_MS else SETTLE_MS) {
                 phaseMs = 0
                 if (!board.fallStep()) resolve()
             }
@@ -94,7 +103,7 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
             repeatMs += dt
             while (repeatMs >= DAS_DELAY + DAS_REPEAT) {
                 repeatMs -= DAS_REPEAT
-                tryMove(direction, 0)
+                shift(direction)
             }
         }
         dropMs += dt
@@ -117,6 +126,10 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
         return true
     }
 
+    private fun shift(dx: Int) {
+        if (tryMove(dx, 0)) sound(Sound.MOVE)
+    }
+
     private fun rotate(clockwise: Boolean) {
         val c = capsule ?: return
         val toHorizontal = !c.horizontal
@@ -125,6 +138,7 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
         if (clockwise == c.horizontal) c.first = c.second.also { c.second = c.first }
         c.x += dx
         c.horizontal = toHorizontal
+        sound(Sound.ROTATE)
     }
 
     private fun lock() {
@@ -134,21 +148,29 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
         visible.forEach { board[it.x, it.y] = if (cut) it.cell.copy(kind = Kind.SINGLE) else it.cell }
         capsule = null
         placedCount++
+        sound(Sound.LAND)
         resolve()
     }
 
     private fun resolve() {
+        garbageFalling = false
         val hits = board.findMatches()
         if (hits.isNotEmpty()) {
             clearing = hits
             chainGroups += maxOf(1, hits.size / 4)
+            sound(Sound.CLEAR)
             enter(Phase.CLEARING)
             return
         }
-        if (chainGroups >= 2) outgoing += minOf(chainGroups, 4)
+        if (chainGroups >= 2) {
+            outgoing += minOf(chainGroups, 4)
+            sound(Sound.ATTACK)
+        }
         chainGroups = 0
         if (incoming.isNotEmpty()) {
             board.dropGarbage(incoming.toList(), random)
+            garbageFalling = true
+            sound(Sound.GARBAGE)
             incoming.clear()
             enter(Phase.SETTLING)
             return
@@ -183,6 +205,7 @@ class Player(val level: Int, val speed: Speed, capsuleSeed: Long, private val ra
     private companion object {
         const val CLEAR_MS = 280L
         const val SETTLE_MS = 70L
+        const val GARBAGE_FALL_MS = 150L
         const val SOFT_DROP_MS = 35L
         const val SPAWN_DELAY_MS = 250L
         const val DAS_DELAY = 170L

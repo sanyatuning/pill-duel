@@ -20,6 +20,7 @@ class Game(private val random: Random = Random.Default) {
     val levels = intArrayOf(5, 5)
     val speeds = arrayOf(Speed.MED, Speed.MED)
     var onSettingsChanged: () -> Unit = {}
+    var onSound: (Sound) -> Unit = {}
 
     val isDuel get() = players.all { it != null }
 
@@ -85,7 +86,7 @@ class Game(private val random: Random = Random.Default) {
         }
         onSettingsChanged()
         val capsuleSeed = random.nextLong()
-        players = Array(2) { i -> slots[i]?.let { Player(it.level, it.speed, capsuleSeed, random) } }
+        players = Array(2) { i -> slots[i]?.let { Player(it.level, it.speed, capsuleSeed, random) { sound -> onSound(sound) } } }
         winner = -1
         screen = Screen.PLAYING
     }
@@ -115,5 +116,6 @@ class Game(private val random: Random = Random.Default) {
         winner = winnerIndex
         if (isDuel) wins[winnerIndex]++
         screen = Screen.RESULT
+        onSound(if (winnerIndex >= 0) Sound.WIN else Sound.LOSE)
     }
 }
