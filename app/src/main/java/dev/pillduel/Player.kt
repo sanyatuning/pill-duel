@@ -50,7 +50,6 @@ class Player(
     private var repeatMs = 0L
     private var placedCount = 0
     private var chainGroups = 0
-    private var softDropArmed = false
     private var garbageFalling = false
     private var lockMs = 0L
     private val held = mutableSetOf<Button>()
@@ -71,7 +70,6 @@ class Player(
             }
             Button.A -> rotate(clockwise = true)
             Button.B -> rotate(clockwise = false)
-            Button.DOWN -> softDropArmed = true
             else -> {}
         }
     }
@@ -107,7 +105,7 @@ class Player(
                 shift(direction)
             }
         }
-        val softDrop = softDropArmed && Button.DOWN in held
+        val softDrop = Button.DOWN in held
         if (!canFall()) {
             lockMs += dt
             if (lockMs >= if (softDrop) LOCK_DELAY_MS else maxOf(LOCK_DELAY_MS, gravityMs())) lock()
@@ -203,7 +201,6 @@ class Player(
         capsule = c
         dropMs = 0
         lockMs = 0
-        softDropArmed = false
         enter(Phase.FALLING)
     }
 
