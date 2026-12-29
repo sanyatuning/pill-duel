@@ -19,6 +19,7 @@ class MainActivity : Activity(), InputManager.InputDeviceListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         loadSettings()
         game.onSettingsChanged = ::saveSettings
+        game.preferredSlot = ::rememberedSlot
         sounds = Sounds(this)
         game.onSound = sounds::play
         setContentView(GameView(this, game))
@@ -36,8 +37,19 @@ class MainActivity : Activity(), InputManager.InputDeviceListener {
     private fun saveSettings() {
         val editor = getPreferences(MODE_PRIVATE).edit()
         for (i in 0..1) editor.putInt("level$i", game.levels[i]).putInt("speed$i", game.speeds[i].ordinal)
+        game.slots.forEachIndexed { i, slot ->
+            slot?.let { descriptor(it.deviceId) }?.let { editor.putString("device$i", it) }
+        }
         editor.apply()
     }
+
+    private fun rememberedSlot(deviceId: Int): Int {
+        val descriptor = descriptor(deviceId) ?: return -1
+        val prefs = getPreferences(MODE_PRIVATE)
+        return (0..1).firstOrNull { prefs.getString("device$it", null) == descriptor } ?: -1
+    }
+
+    private fun descriptor(deviceId: Int) = InputDevice.getDevice(deviceId)?.descriptor
 
     override fun onDestroy() {
         (getSystemService(INPUT_SERVICE) as InputManager).unregisterInputDeviceListener(this)

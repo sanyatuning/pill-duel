@@ -21,6 +21,7 @@ class Game(private val random: Random = Random.Default) {
     val speeds = arrayOf(Speed.MED, Speed.MED)
     var onSettingsChanged: () -> Unit = {}
     var onSound: (Sound) -> Unit = {}
+    var preferredSlot: (deviceId: Int) -> Int = { -1 }
 
     var resultMs = 0L
         private set
@@ -54,7 +55,8 @@ class Game(private val random: Random = Random.Default) {
     private fun lobby(index: Int, deviceId: Int, button: Button): Boolean {
         if (index < 0) {
             if (button == Button.BACK) return false
-            val free = slots.indexOfFirst { it == null }
+            val preferred = preferredSlot(deviceId)
+            val free = if (preferred in slots.indices && slots[preferred] == null) preferred else slots.indexOfFirst { it == null }
             if (free >= 0 && (button == Button.A || button == Button.START)) slots[free] = Slot(deviceId, levels[free], speeds[free])
             return true
         }
