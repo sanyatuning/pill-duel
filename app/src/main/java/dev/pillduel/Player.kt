@@ -107,7 +107,8 @@ class Player(
         }
         val softDrop = Button.DOWN in held
         if (!canFall()) {
-            lockMs += dt
+            if (lockMs == 0L) sound(Sound.LAND)
+            lockMs += maxOf(dt, 1)
             if (lockMs >= if (softDrop) LOCK_DELAY_MS else maxOf(LOCK_DELAY_MS, gravityMs())) lock()
             return
         }
@@ -155,7 +156,6 @@ class Player(
         visible.forEach { board[it.x, it.y] = if (cut) it.cell.copy(kind = Kind.SINGLE) else it.cell }
         capsule = null
         placedCount++
-        sound(Sound.LAND)
         resolve()
     }
 
