@@ -10,7 +10,7 @@ enum class Speed(val dropMs: Long, val label: String) {
     HIGH(280, "Gyors"),
 }
 
-enum class Phase { FALLING, CLEARING, SETTLING, LOST, WON }
+enum class Phase { FALLING, CLEARING, SETTLING, WAITING, LOST, WON }
 
 data class Placed(val x: Int, val y: Int, val cell: Cell)
 
@@ -78,6 +78,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
                 phaseMs = 0
                 if (!board.fallStep()) resolve()
             }
+            Phase.WAITING -> if (phaseMs >= SPAWN_DELAY_MS) spawn()
             Phase.LOST, Phase.WON -> {}
         }
     }
@@ -151,7 +152,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
             enter(Phase.SETTLING)
             return
         }
-        spawn()
+        enter(Phase.WAITING)
     }
 
     private fun finishClear() {
@@ -182,6 +183,7 @@ class Player(val level: Int, val speed: Speed, private val random: Random = Rand
         const val CLEAR_MS = 280L
         const val SETTLE_MS = 70L
         const val SOFT_DROP_MS = 35L
+        const val SPAWN_DELAY_MS = 250L
         const val DAS_DELAY = 170L
         const val DAS_REPEAT = 60L
     }
