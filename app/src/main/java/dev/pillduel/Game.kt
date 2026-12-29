@@ -69,6 +69,13 @@ class Game(private val random: Random = Random.Default) {
         return true
     }
 
+    fun deviceRemoved(deviceId: Int) {
+        val index = slots.indexOfFirst { it?.deviceId == deviceId }
+        if (index < 0) return
+        slots[index] = null
+        if (screen == Screen.PLAYING) screen = Screen.PAUSED
+    }
+
     private fun start() {
         players = Array(2) { i -> slots[i]?.let { Player(it.level, it.speed, random) } }
         winner = -1

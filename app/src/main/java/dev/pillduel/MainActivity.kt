@@ -1,6 +1,7 @@
 package dev.pillduel
 
 import android.app.Activity
+import android.hardware.input.InputManager
 import android.os.Bundle
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -8,7 +9,7 @@ import android.view.MotionEvent
 import android.view.WindowManager
 import kotlin.math.abs
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), InputManager.InputDeviceListener {
     private val game = Game()
     private val sticks = HashMap<Int, IntArray>()
 
@@ -16,7 +17,19 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(GameView(this, game))
+        (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(this, null)
     }
+
+    override fun onDestroy() {
+        (getSystemService(INPUT_SERVICE) as InputManager).unregisterInputDeviceListener(this)
+        super.onDestroy()
+    }
+
+    override fun onInputDeviceRemoved(deviceId: Int) = game.deviceRemoved(deviceId)
+
+    override fun onInputDeviceAdded(deviceId: Int) = Unit
+
+    override fun onInputDeviceChanged(deviceId: Int) = Unit
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val button = buttonFor(event.keyCode) ?: return super.dispatchKeyEvent(event)
