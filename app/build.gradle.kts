@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "dev.pillduel"
+    namespace = "io.github.sanyatuning.pillduel"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "dev.pillduel"
+        applicationId = "io.github.sanyatuning.pillduel"
         minSdk = 21
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     compileOptions {

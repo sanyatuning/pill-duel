@@ -1,0 +1,1 @@
+New package name, English and Hungarian translations, countdown, sound effects, gamepad memory.

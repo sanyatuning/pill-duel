@@ -1,14 +1,10 @@
-package dev.pillduel
+package io.github.sanyatuning.pillduel
 
 import kotlin.random.Random
 
 enum class Button { LEFT, RIGHT, UP, DOWN, A, B, START, BACK }
 
-enum class Speed(val dropMs: Long, val label: String) {
-    LOW(800, "Lassú"),
-    MED(500, "Közepes"),
-    HIGH(280, "Gyors"),
-}
+enum class Speed(val dropMs: Long) { LOW(800), MED(500), HIGH(280) }
 
 enum class Sound { MOVE, ROTATE, LAND, CLEAR, ATTACK, GARBAGE, WIN, LOSE, COUNT, GO }
 

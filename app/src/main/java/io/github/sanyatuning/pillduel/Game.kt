@@ -1,4 +1,4 @@
-package dev.pillduel
+package io.github.sanyatuning.pillduel
 
 import kotlin.random.Random
 

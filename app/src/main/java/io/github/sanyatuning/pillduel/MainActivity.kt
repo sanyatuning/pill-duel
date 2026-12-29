@@ -1,4 +1,4 @@
-package dev.pillduel
+package io.github.sanyatuning.pillduel
 
 import android.app.Activity
 import android.hardware.input.InputManager

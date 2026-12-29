@@ -2,7 +2,9 @@
 
 Android TV puzzle game for 1–2 players with gamepads. Clear the viruses in your bottle by matching 4 of a color; combos send junk to the opponent.
 
-Controls: D-pad move, down soft drop, A/B rotate, START pause.
+Inspired by Nintendo's Dr. Mario. Pill Duel is an independent, original implementation with its own code, graphics and sounds; it is not affiliated with or endorsed by Nintendo.
+
+Controls: D-pad or left stick to move, down to drop faster, A/Y/R1 rotate clockwise, B/X/L1 rotate counter-clockwise, START pause.
 
 ## Build & install
 

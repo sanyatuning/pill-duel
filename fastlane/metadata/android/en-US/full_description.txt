@@ -1,0 +1,21 @@
+Clear the viruses from your bottle before your opponent does!
+
+Pill Duel is a couch versus puzzle game for Android TV. Drop two-colored capsules into your bottle, line up four of the same color horizontally or vertically, and wipe out every virus. Chain combos to send junk capsules into your opponent's bottle.
+
+<b>Features</b>
+<ul>
+<li>Local two-player versus with two gamepads, or solo play</li>
+<li>Both players get the same virus layout and capsule sequence</li>
+<li>21 levels and three speeds, chosen per player as a handicap</li>
+<li>Remembers which gamepad belongs to which player</li>
+<li>Retro synthesized sound effects</li>
+<li>No ads, no tracking, no network access</li>
+</ul>
+
+<b>Controls</b>
+<ul>
+<li>D-pad or left stick: move, down to drop faster</li>
+<li>A / Y / R1: rotate clockwise</li>
+<li>B / X / L1: rotate counter-clockwise</li>
+<li>START: pause, or start a solo game from the menu</li>
+</ul>

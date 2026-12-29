@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Takarítsd ki a vírusokat a saját üvegedből előbb, mint az ellenfél!</string>
+    <string name="player_n">%d. játékos</string>
+    <string name="press_a">Nyomd meg az A gombot</string>
+    <string name="to_join">a csatlakozáshoz</string>
+    <string name="level_choice">▲▼  Szint: %d</string>
+    <string name="speed_choice">◀▶  Sebesség: %s</string>
+    <string name="ready">KÉSZ ✓</string>
+    <string name="press_ready">A: kész</string>
+    <string name="wins">Győzelmek: %d</string>
+    <string name="lobby_hint">Ketten: mindketten A  •  Egyedül: START  •  B: vissza</string>
+    <string name="paused">SZÜNET</string>
+    <string name="paused_hint">START: folytatás  •  B: menü</string>
+    <string name="continue_hint">A: tovább</string>
+    <string name="all_cleared">Minden vírus eltűnt!</string>
+    <string name="game_over">Vége a játéknak</string>
+    <string name="viruses">Vírus: %d</string>
+    <string name="level">Szint: %d</string>
+    <string name="score">Pont: %d</string>
+    <string name="incoming">+%d érkezik!</string>
+    <string name="winner">NYERT!</string>
+    <string name="loser">VESZTETT</string>
+    <string name="speed_low">Lassú</string>
+    <string name="speed_med">Közepes</string>
+    <string name="speed_high">Gyors</string>
+</resources>

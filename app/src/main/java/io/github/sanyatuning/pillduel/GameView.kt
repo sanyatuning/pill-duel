@@ -1,4 +1,4 @@
-package dev.pillduel
+package io.github.sanyatuning.pillduel
 
 import android.content.Context
 import android.graphics.Canvas
@@ -57,27 +57,27 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
     }
 
     private fun drawLobby(canvas: Canvas) {
-        label(canvas, "PILL DUEL", WIDTH / 2, 190f, 130f)
-        label(canvas, "Takarítsd ki a vírusokat a saját üvegedből előbb, mint az ellenfél!", WIDTH / 2, 270f, 34f, DIM)
+        label(canvas, str(R.string.app_name).uppercase(), WIDTH / 2, 190f, 130f)
+        label(canvas, str(R.string.tagline), WIDTH / 2, 270f, 34f, DIM)
         for (i in 0..1) {
             val cx = 480f + i * 960f
             fill.color = Color.argb(60, 255, 255, 255)
             rect.set(cx - 340, 340f, cx + 340, 820f)
             canvas.drawRoundRect(rect, 40f, 40f, fill)
             val slot = game.slots[i]
-            label(canvas, "${i + 1}. játékos", cx, 420f, 54f, PALETTE[i * 2])
+            label(canvas, str(R.string.player_n, i + 1), cx, 420f, 54f, PALETTE[i * 2])
             if (slot == null) {
-                label(canvas, "Nyomd meg az A gombot", cx, 590f, 44f, DIM)
-                label(canvas, "a csatlakozáshoz", cx, 645f, 44f, DIM)
+                label(canvas, str(R.string.press_a), cx, 590f, 44f, DIM)
+                label(canvas, str(R.string.to_join), cx, 645f, 44f, DIM)
                 continue
             }
-            label(canvas, "▲▼  Szint: ${slot.level}", cx, 540f, 48f)
-            label(canvas, "◀▶  Sebesség: ${slot.speed.label}", cx, 620f, 48f)
-            if (slot.ready) label(canvas, "KÉSZ ✓", cx, 750f, 60f, READY)
-            else label(canvas, "A: kész", cx, 750f, 48f, DIM)
-            if (game.isDuel || game.wins.any { it > 0 }) label(canvas, "Győzelmek: ${game.wins[i]}", cx, 800f, 30f, DIM)
+            label(canvas, str(R.string.level_choice, slot.level), cx, 540f, 48f)
+            label(canvas, str(R.string.speed_choice, speedName(slot.speed)), cx, 620f, 48f)
+            if (slot.ready) label(canvas, str(R.string.ready), cx, 750f, 60f, READY)
+            else label(canvas, str(R.string.press_ready), cx, 750f, 48f, DIM)
+            if (game.isDuel || game.wins.any { it > 0 }) label(canvas, str(R.string.wins, game.wins[i]), cx, 800f, 30f, DIM)
         }
-        label(canvas, "Ketten: mindketten A  •  Egyedül: START  •  B: vissza", WIDTH / 2, 950f, 36f, DIM)
+        label(canvas, str(R.string.lobby_hint), WIDTH / 2, 950f, 36f, DIM)
     }
 
     private fun drawMatch(canvas: Canvas) {
@@ -87,20 +87,20 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
         }
         if (duel) label(canvas, "${game.wins[0]} : ${game.wins[1]}", WIDTH / 2, 130f, 80f)
         when (game.screen) {
-            Screen.PAUSED -> overlay(canvas, "SZÜNET", "START: folytatás  •  B: menü")
+            Screen.PAUSED -> overlay(canvas, str(R.string.paused), str(R.string.paused_hint))
             Screen.COUNTDOWN -> drawCountdown(canvas)
             Screen.RESULT -> if (duel) {
-                if (game.canContinue) label(canvas, "A: tovább", WIDTH / 2, HEIGHT - 40, 44f, DIM)
+                if (game.canContinue) label(canvas, str(R.string.continue_hint), WIDTH / 2, HEIGHT - 40, 44f, DIM)
             } else {
-                overlay(canvas, resultTitle(), if (game.canContinue) "A: tovább" else "")
+                overlay(canvas, resultTitle(), if (game.canContinue) str(R.string.continue_hint) else "")
             }
             else -> {}
         }
     }
 
     private fun resultTitle() = when {
-        game.winner >= 0 -> "Minden vírus eltűnt!"
-        else -> "Vége a játéknak"
+        game.winner >= 0 -> str(R.string.all_cleared)
+        else -> str(R.string.game_over)
     }
 
     private fun drawPlayer(canvas: Canvas, player: Player, index: Int, cx: Float, duel: Boolean) {
@@ -136,13 +136,13 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
         canvas.drawText("${index + 1}P", infoX, top + 60, text)
         text.color = Color.WHITE
         text.textSize = 40f
-        canvas.drawText("Vírus: ${board.virusCount}", infoX, top + 160, text)
-        canvas.drawText("Szint: ${player.level}", infoX, top + 230, text)
-        canvas.drawText(player.speed.label, infoX, top + 300, text)
-        canvas.drawText("Pont: ${player.score}", infoX, top + 400, text)
+        canvas.drawText(str(R.string.viruses, board.virusCount), infoX, top + 160, text)
+        canvas.drawText(str(R.string.level, player.level), infoX, top + 230, text)
+        canvas.drawText(speedName(player.speed), infoX, top + 300, text)
+        canvas.drawText(str(R.string.score, player.score), infoX, top + 400, text)
         if (player.incoming.isNotEmpty()) {
             text.color = PALETTE[0]
-            canvas.drawText("+${player.incoming.size} érkezik!", infoX, top + 500, text)
+            canvas.drawText(str(R.string.incoming, player.incoming.size), infoX, top + 500, text)
         }
         if (duel && game.screen == Screen.RESULT) {
             rect.set(left - 12, top - 12, right + 12, bottom + 12)
@@ -161,11 +161,11 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
             canvas.drawRoundRect(rect, 28f, 28f, outline)
             outline.strokeWidth = glowWidth
             outline.color = OUTLINE
-            label(canvas, "NYERT!", rect.centerX(), rect.centerY(), 120f + 12f * pulse, WINNER)
+            label(canvas, str(R.string.winner), rect.centerX(), rect.centerY(), 120f + 12f * pulse, WINNER)
         } else {
             fill.color = Color.argb(170, 0, 0, 0)
             canvas.drawRoundRect(rect, 28f, 28f, fill)
-            label(canvas, "VESZTETT", rect.centerX(), rect.centerY(), 80f, DIM)
+            label(canvas, str(R.string.loser), rect.centerX(), rect.centerY(), 80f, DIM)
         }
     }
 
@@ -219,6 +219,16 @@ class GameView(context: Context, private val game: Game) : View(context), Choreo
         label(canvas, title, WIDTH / 2, HEIGHT / 2, 110f)
         label(canvas, hint, WIDTH / 2, HEIGHT / 2 + 100, 44f, DIM)
     }
+
+    private fun str(id: Int, vararg args: Any) = context.getString(id, *args)
+
+    private fun speedName(speed: Speed) = str(
+        when (speed) {
+            Speed.LOW -> R.string.speed_low
+            Speed.MED -> R.string.speed_med
+            Speed.HIGH -> R.string.speed_high
+        },
+    )
 
     private fun paint(color: Int, alpha: Int) {
         fill.color = color

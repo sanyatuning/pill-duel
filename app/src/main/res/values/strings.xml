@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pill Duel</string>
+    <string name="tagline">Clear the viruses from your bottle before your opponent does!</string>
+    <string name="player_n">Player %d</string>
+    <string name="press_a">Press A</string>
+    <string name="to_join">to join</string>
+    <string name="level_choice">▲▼  Level: %d</string>
+    <string name="speed_choice">◀▶  Speed: %s</string>
+    <string name="ready">READY ✓</string>
+    <string name="press_ready">A: ready</string>
+    <string name="wins">Wins: %d</string>
+    <string name="lobby_hint">Two players: both press A  •  Solo: START  •  B: back</string>
+    <string name="paused">PAUSED</string>
+    <string name="paused_hint">START: resume  •  B: menu</string>
+    <string name="continue_hint">A: continue</string>
+    <string name="all_cleared">All viruses cleared!</string>
+    <string name="game_over">Game over</string>
+    <string name="viruses">Viruses: %d</string>
+    <string name="level">Level: %d</string>
+    <string name="score">Score: %d</string>
+    <string name="incoming">+%d incoming!</string>
+    <string name="winner">WINNER!</string>
+    <string name="loser">LOST</string>
+    <string name="speed_low">Slow</string>
+    <string name="speed_med">Medium</string>
+    <string name="speed_high">Fast</string>
+</resources>
